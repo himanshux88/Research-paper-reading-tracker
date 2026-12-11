@@ -1,0 +1,82 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  
+}
+
+model User {
+  id        String           @id @default(cuid())
+  email     String           @unique
+  name      String?
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  papers    Paper[]
+  sessions  ReadingSession[]
+}
+
+model Paper {
+  id            String           @id @default(cuid())
+  title         String
+  authors       String?
+  abstract      String?
+  url           String?
+  status        PaperStatus      @default(ABSTRACT_READ)
+  domain        String?
+  citations     Int              @default(0)
+  impactScore   ImpactScore      @default(UNKNOWN)
+  progress      Int              @default(0)
+  userId        String
+  publishedDate DateTime?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  notes         Note[]
+  user          User             @relation(fields: [userId], references: [id])
+  sessions      ReadingSession[]
+  collections   Collection[]     @relation("CollectionToPaper")
+}
+
+model Note {
+  id        String   @id @default(cuid())
+  content   String
+  paperId   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  paper     Paper    @relation(fields: [paperId], references: [id])
+}
+
+model Collection {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  papers    Paper[]  @relation("CollectionToPaper")
+}
+
+model ReadingSession {
+  id        String   @id @default(cuid())
+  duration  Int
+  paperId   String
+  userId    String
+  createdAt DateTime @default(now())
+  paper     Paper    @relation(fields: [paperId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+enum PaperStatus {
+  ABSTRACT_READ
+  INTRODUCTION_DONE
+  METHODOLOGY_DONE
+  RESULTS_ANALYZED
+  FULLY_READ
+  NOTES_COMPLETED
+}
+
+enum ImpactScore {
+  HIGH_IMPACT
+  MEDIUM_IMPACT
+  LOW_IMPACT
+  UNKNOWN
+}
